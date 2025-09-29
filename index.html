@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, minimum-scale=0.5, maximum-scale=5.0">
+    <title>Universal Unit Converter</title>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            --secondary-gradient: linear-gradient(45deg, #4facfe 0%, #00f2fe 100%);
+            --success-gradient: linear-gradient(45deg, #4caf50, #45a049, #2e7d32);
+            --warning-gradient: linear-gradient(45deg, #ff9800, #f57c00, #e65100);
+            --error-gradient: linear-gradient(45deg, #f44336, #d32f2f, #b71c1c);
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-primary: #333;
+            --text-secondary: #666;
+            --shadow-light: 0 4px 20px rgba(0, 0, 0, 0.1);
+            --shadow-medium: 0 8px 32px rgba(0, 0, 0, 0.15);
+            --shadow-heavy: 0 20px 60px rgba(0, 0, 0, 0.2);
+            --border-radius: 20px;
+            --border-radius-small: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--primary-gradient);
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 10px;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: var(--glass-bg);
+            border-radius: var(--border-radius);
+            padding: clamp(15px, 4vw, 40px);
+            box-shadow: var(--shadow-heavy);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            pointer-events: none;
+            animation: shimmer 8s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(180deg); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: clamp(20px, 5vw, 50px);
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            color: var(--text-primary);
+            font-size: clamp(1.8rem, 6vw, 3.5rem);
+            margin-bottom: clamp(8px, 2vw, 15px);
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes titleGlow {
+            from { filter: brightness(1); }
+            to { filter: brightness(1.2); }
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: clamp(0.9rem, 3vw, 1.2rem);
+            font-weight: 400;
+            opacity: 0.8;
+        }
+
+        .category-tabs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: clamp(8px, 2vw, 15px);
+            margin-bottom: clamp(20px, 5vw, 40px);
+            padding: 0;
+        }
+
+        .tab-btn {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: clamp(10px, 3vw, 16px) clamp(8px, 2vw, 24px);
+            border-radius: var(--border-radius-small);
+            cursor: pointer;
+            font-size: clamp(0.8rem, 2.5vw, 1rem);
+            font-weight: 600;
+            transition: var(--transition);
+            opacity: 0.7;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: var(--shadow-light);
+        }
+
+        .tab-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .tab-btn:hover::before {
+            left: 100%;
+        }
+
+        .tab-btn.active {
+            opacity: 1;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+            background: var(--secondary-gradient);
+        }
+
+        .tab-btn:hover {
+            opacity: 1;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .tab-btn:active {
+            transform: translateY(0);
+        }
+
+        .converter-section {
+            display: none;
+            background: white;
+            border-radius: var(--border-radius);
+            padding: clamp(20px, 5vw, 40px);
+            box-shadow: var(--shadow-medium);
+            border: 1px solid var(--glass-border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .converter-section.active {
+            display: block;
+            animation: slideIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(30px) scale(0.98);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .section-title {
+            text-align: center;
+            color: var(--text-primary);
+            margin-bottom: clamp(20px, 5vw, 40px);
+            font-size: clamp(1.4rem, 4vw, 2.2rem);
+            font-weight: 700;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: var(--primary-gradient);
+            border-radius: 2px;
+        }
+
+        .converter-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: clamp(15px, 4vw, 30px);
+            align-items: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(8px, 2vw, 15px);
+        }
+
+        .unit-select {
+            background: linear-gradient(145deg, #f8f9fa, #e9ecef);
+            border: 2px solid transparent;
+            border-radius: var(--border-radius-small);
+            padding: clamp(12px, 3vw, 16px);
+            font-size: clamp(0.9rem, 3vw, 1.1rem);
+            outline: none;
+            transition: var(--transition);
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px;
+            padding-right: 40px;
+            font-weight: 500;
+            box-shadow: var(--shadow-light);
+        }
+
+        .unit-select:focus,
+        .unit-select:hover {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            background: white;
+            transform: translateY(-1px);
+        }
+
+        .unit-input {
+            background: linear-gradient(145deg, #f8f9fa, #e9ecef);
+            border: 2px solid transparent;
+            border-radius: var(--border-radius-small);
+            padding: clamp(16px, 4vw, 20px);
+            font-size: clamp(1rem, 4vw, 1.3rem);
+            text-align: center;
+            outline: none;
+            transition: var(--transition);
+            font-weight: 600;
+            box-shadow: var(--shadow-light);
+            min-height: 60px;
+        }
+
+        .unit-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+            background: white;
+            transform: translateY(-2px);
+        }
+
+        .unit-input.result-highlight {
+            background: var(--success-gradient);
+            color: white;
+            font-weight: 700;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .swap-btn {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            width: clamp(50px, 12vw, 70px);
+            height: clamp(50px, 12vw, 70px);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: clamp(1.2rem, 4vw, 1.8rem);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-medium);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .swap-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .swap-btn:hover::before {
+            opacity: 1;
+        }
+
+        .swap-btn:hover {
+            transform: rotate(180deg) scale(1.1);
+            box-shadow: var(--shadow-heavy);
+        }
+
+        .swap-btn:active {
+            transform: rotate(180deg) scale(1.05);
+        }
+
+        .percentage-calc {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: clamp(20px, 4vw, 35px);
+            margin-top: clamp(15px, 3vw, 30px);
+        }
+
+        .calc-card {
+            background: linear-gradient(145deg, #f8f9fa, #e9ecef);
+            border-radius: var(--border-radius);
+            padding: clamp(20px, 4vw, 30px);
+            border: 2px solid transparent;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-light);
+        }
+
+        .calc-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--primary-gradient);
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+
+        .calc-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .calc-card:hover {
+            border-color: #667eea;
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-heavy);
+            background: white;
+        }
+
+        .calc-title {
+            color: var(--text-primary);
+            margin-bottom: clamp(15px, 3vw, 25px);
+            font-size: clamp(1rem, 3vw, 1.3rem);
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .calc-input {
+            width: 100%;
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: var(--border-radius-small);
+            padding: clamp(12px, 3vw, 16px);
+            margin-bottom: clamp(12px, 3vw, 18px);
+            font-size: clamp(0.9rem, 3vw, 1.1rem);
+            outline: none;
+            transition: var(--transition);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .calc-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .calc-result {
+            background: var(--success-gradient);
+            color: white;
+            padding: clamp(15px, 3vw, 20px);
+            border-radius: var(--border-radius-small);
+            text-align: center;
+            font-weight: 700;
+            font-size: clamp(1rem, 3.5vw, 1.3rem);
+            margin-top: clamp(10px, 2vw, 15px);
+            box-shadow: var(--shadow-medium);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .formula {
+            background: linear-gradient(145deg, #e3f2fd, #bbdefb);
+            padding: clamp(12px, 3vw, 18px);
+            border-radius: var(--border-radius-small);
+            margin-top: clamp(12px, 3vw, 18px);
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+            text-align: center;
+            color: #1565c0;
+            border-left: 4px solid #2196f3;
+            font-size: clamp(0.8rem, 2.5vw, 1rem);
+            font-weight: 500;
+            box-shadow: var(--shadow-light);
+        }
+
+        .electrical-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: clamp(20px, 4vw, 35px);
+        }
+
+        .calc-btn {
+            width: 100%;
+            padding: clamp(12px, 3vw, 16px);
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius-small);
+            cursor: pointer;
+            font-size: clamp(0.9rem, 3vw, 1.1rem);
+            font-weight: 600;
+            transition: var(--transition);
+            box-shadow: var(--shadow-medium);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .calc-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-heavy);
+        }
+
+        .calc-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 768px) {
+            .converter-grid {
+                grid-template-columns: 1fr;
+                gap: clamp(15px, 4vw, 25px);
+            }
+            
+            .swap-btn {
+                order: -1;
+                margin: 0 auto;
+                transform: rotate(90deg);
+            }
+            
+            .swap-btn:hover {
+                transform: rotate(270deg) scale(1.1);
+            }
+            
+            .category-tabs {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .percentage-calc {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .category-tabs {
+                grid-template-columns: 1fr;
+            }
+            
+            .tab-btn {
+                font-size: 0.9rem;
+                padding: 12px 16px;
+            }
+        }
+
+        @media (max-width: 320px) {
+            .container {
+                padding: 15px;
+                margin: 5px;
+                border-radius: 15px;
+            }
+            
+            .unit-input,
+            .unit-select {
+                min-height: 50px;
+                font-size: 1rem;
+            }
+        }
+
+        /* Landscape orientation adjustments */
+        @media (orientation: landscape) and (max-height: 500px) {
+            .header h1 {
+                font-size: 2rem;
+                margin-bottom: 10px;
+            }
+            
+            .header p {
+                font-size: 0.9rem;
+            }
+            
+            .section-title {
+                font-size: 1.5rem;
+                margin-bottom: 20px;
+            }
+            
+            .category-tabs {
+                margin-bottom: 20px;
+            }
+        }
+
+        /* Large screens */
+        @media (min-width: 1400px) {
+            .container {
+                padding: 50px;
+            }
+            
+            .converter-grid {
+                gap: 40px;
+            }
+            
+            .percentage-calc {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Ultra-wide screens */
+        @media (min-width: 1920px) {
+            .container {
+                max-width: 1600px;
+            }
+            
+            .percentage-calc {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                background: white;
+            }
+            
+            .container {
+                box-shadow: none;
+                border: 1px solid #ccc;
+            }
+            
+            .tab-btn,
+            .swap-btn {
+                background: #666 !important;
+            }
+        }
+
+        /* High contrast mode */
+        @media (prefers-contrast: high) {
+            :root {
+                --text-primary: #000;
+                --text-secondary: #333;
+            }
+            
+            .unit-input:focus,
+            .unit-select:focus {
+                border-color: #000;
+                box-shadow: 0 0 0 3px rgba(0,0,0,0.3);
+            }
+        }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --glass-bg: rgba(30, 30, 30, 0.95);
+                --text-primary: #ffffff;
+                --text-secondary: #cccccc;
+            }
+            
+            .converter-section {
+                background: rgba(40, 40, 40, 0.9);
+                color: white;
+            }
+            
+            .calc-card {
+                background: linear-gradient(145deg, #2a2a2a, #1f1f1f);
+            }
+            
+            .unit-input,
+            .unit-select,
+            .calc-input {
+                background: rgba(50, 50, 50, 0.8);
+                color: white;
+                border-color: rgba(255, 255, 255, 0.2);
+            }
+        }
+
+        /* Touch device optimizations */
+        @media (hover: none) and (pointer: coarse) {
+            .tab-btn,
+            .swap-btn,
+            .calc-btn {
+                min-height: 48px;
+                min-width: 48px;
+            }
+            
+            .unit-input,
+            .unit-select,
+            .calc-input {
+                min-height: 48px;
+                font-size: 16px; /* Prevent zoom on iOS */
+            }
+        }
+
+        /* Accessibility improvements */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Focus indicators */
+        .tab-btn:focus-visible,
+        .swap-btn:focus-visible,
+        .calc-btn:focus-visible {
+            outline: 3px solid #4f46e5;
+            outline-offset: 2px;
+        }
+
+        .unit-input:focus-visible,
+        .unit-select:focus-visible,
+        .calc-input:focus-visible {
+            outline: 2px solid #4f46e5;
+            outline-offset: 1px;
+        }
+
+        /* Loading state */
+        .loading {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border: 2px solid transparent;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Universal Unit Converter</h1>
+            <p>Convert between different units of measurement with precision and style</p>
+        </div>
+
+        <nav class="category-tabs" role="tablist" aria-label="Unit converter categories">
+            <button class="tab-btn active" onclick="showCategory('temperature')" role="tab" aria-selected="true" aria-controls="temperature">Temperature</button>
+            <button class="tab-btn" onclick="showCategory('weight')" role="tab" aria-selected="false" aria-controls="weight">Weight</button>
+            <button class="tab-btn" onclick="showCategory('length')" role="tab" aria-selected="false" aria-controls="length">Length</button>
+            <button class="tab-btn" onclick="showCategory('volume')" role="tab" aria-selected="false" aria-controls="volume">Volume</button>
+            <button class="tab-btn" onclick="showCategory('area')" role="tab" aria-selected="false" aria-controls="area">Area</button>
+            <button class="tab-btn" onclick="showCategory('speed')" role="tab" aria-selected="false" aria-controls="speed">Speed</button>
+            <button class="tab-btn" onclick="showCategory('pressure')" role="tab" aria-selected="false" aria-controls="pressure">Pressure</button>
+            <button class="tab-btn" onclick="showCategory('energy')" role="tab" aria-selected="false" aria-controls="energy">Energy</button>
+            <button class="tab-btn" onclick="showCategory('power')" role="tab" aria-selected="false" aria-controls="power">Power</button>
+            <button class="tab-btn" onclick="showCategory('electrical')" role="tab" aria-selected="false" aria-controls="electrical">Electrical</button>
+            <button class="tab-btn" onclick="showCategory('percentage')" role="tab" aria-selected="false" aria-controls="percentage">Percentage</button>
+        </nav>
+
+        <!-- Temperature Converter -->
+        <section id="temperature" class="converter-section active" role="tabpanel" aria-labelledby="temperature-tab">
+            <h2 class="section-title">Temperature Converter</h2>
+            <div class="converter-grid">
+                <div class="input-group">
+                    <label class="sr-only" for="tempFrom">Convert from unit</label>
+                    <select class="unit-select" id="tempFrom" aria-label="Temperature unit to convert from">
+                        <option value="celsius">Celsius (°C)</option>
+                        <option value="fahrenheit">Fahrenheit (°F)</option>
+                        <option value="kelvin">Kelvin (K)</option>
+                        <option value="rankine">Rankine (°R)</option>
+                    </select>
+                    <label class="sr-only" for="tempInput">Temperature value to convert</label>
+                    <input type="number" class="unit-input" id="tempInput" placeholder="Enter value" oninput="convertTemperature()" aria-label="Temperature value">
+                </div>
+                <button class="swap-btn" onclick="swapUnits('temp')" title="Swap units" aria-label="Swap temperature units">⇄</button>
+                <div class="input-group">
+                    <label class="sr-only" for="tempTo">Convert to unit</label>
+                    <select class="unit-select" id="tempTo" aria-label="Temperature unit to convert to">
+                        <option value="fahrenheit">Fahrenheit (°F)</option>
+                        <option value="celsius">Celsius (°C)</option>
+                        <option value="kelvin">Kelvin (K)</option>
+                        <option value="rankine">Rankine (°R)</option>
+                    </select>
+                    <label class="sr-only" for="tempResult">Converted temperature result</label>
+                    <input type="number" class="unit-input result-highlight" id="tempResult" readonly aria-label="Temperature conversion result">
+                </div>
+            </div>
+            <div class="formula" id="tempFormula" role="region" aria-label="Conversion formula">C = (F - 32) × 5/9</div>
+        </section>
+
+        <!-- Weight Converter -->
+        <section id="weight" class="converter-section" role="tabpanel" aria-labelledby="weight-tab">
+            <h2 class="section-title">Weight/Mass Converter</h2>
+            <div class="converter-grid">
+                <div class="input-group">
+                    <select class="unit-select" id="weightFrom" aria-label="Weight unit to convert from">
+                        <option value="kg">Kilogram (kg)</option>
+                        <option value="lbs">Pounds (lbs)</option>
+                        <option value="g">Grams (g)</option>
+                        <option value="oz">Ounces (oz)</option>
+                        <option value="tons">Tons (metric)</option>
+                        <option value="stone">Stone</option>
+                    </select>
+                    <input type="number" class="unit-input" id="weightInput" placeholder="Enter value" oninput="convertWeight()" aria-label="Weight value">
+                </div>
+                <button class="swap-btn" onclick="swapUnits('weight')" title="Swap units" aria-label="Swap weight units">⇄</button>
+                <div class="input-group">
+                    <select class="unit-select" id="weightTo" aria-label="Weight unit to convert to">
+                        <option value="lbs">Pounds (lbs)</option>
+                        <option value="kg">Kilogram (kg)</option>
+                        <option value="g">Grams (g)</option>
+                        <option value="oz">Ounces (oz)</option>
+                        <option value="tons">Tons (metric)</option>
+                        <option value="stone">Stone</option>
+                    </select>
+                    <input type="number" class="unit-input result-highlight" id="weightResult" readonly aria-label="Weight conversion result">
+                </div>
+            </div>
+        </section>
+
+        <!-- Length Converter -->
+        <section id="length" class="converter-section" role="tabpanel" aria-labelledby="length-tab">
+            <h2 class="section-title">Length/Distance Converter</h2>
+            <div class="converter-grid">
+                <div class="input-group">
+                    <select class="unit-select" id="lengthFrom" aria-label="Length unit to convert from">
+                        <option value="m">Meters (m)</option>
+                        <option value="ft">Feet (ft)</option>
+                        <option value="cm">Centimeters (cm)</option>
+                        <option value="in">Inches (in)</option>
+                        <option value="km">Kilometers (km)</option>
+                        <option value="miles">Miles</option>
+                        <option value="mm">Millimeters (mm)</option>
+                        <option value="yards">Yards</option>
+                    </select>
+                    <input type="number" class="unit-input" id="lengthInput" placeholder="Enter value" oninput="convertLength()" aria-label="Length value">
+                </div>
+                <button class="swap-btn" onclick="swapUnits('length')" title="Swap units" aria-label="Swap length units">⇄</button>
+                <div class="input-group">
+                    <select class="unit-select" id="lengthTo" aria-label="Length unit to convert to">
+                        <option value="ft">Feet (ft)</option>
+                        <option value="m">Meters (m)</option>
+                        <option value="cm">Centimeters (cm)</option>
+                        <option value="in">Inches (in)</option>
+                        <option value="km">Kilometers (km)</option>
+                        <option value="miles">Miles</option>
+                        <option value="mm">Millimeters (mm)</option>
+                        <option value="yards">Yards</option>
+                    </select>
+                    <input type="number" class="unit-input result-highlight" id="lengthResult" readonly aria-label="Length conversion result">
+                </div>
+            </div>
+        </section>
+
+        <!-- Volume Converter -->
+        <section id="volume" class="converter-section" role="tabpanel" aria-labelledby="volume-tab">
+            <h2 class="section-title">Volume Converter</h2>
+            <div class="converter-grid">
+                <div class="input-group">
+                    <select class="unit-select" id="volumeFrom" aria-label="Volume unit to convert from">
+                        <option value="l">Liters (L)</option>
+                        <option value="ml">Milliliters (mL)</option>
+                        <option value="gal">Gallons (US)</option>
+                        <option value="qt">Quarts (US)</option>
+                        <option value="pt">Pints (US)</option>
+                        <option value="cup">Cups (US)</option>
+                        <option value="floz">Fluid Ounces (US)</option>
+                        <option value="m3">Cubic Meters (m³)</option>
+                        <option value="cm3">Cubic Centimeters (cm³)</option>
+                    </select>
+                    <input type="number" class="unit-input" id="volumeInput" placeholder="Enter value" oninput="convertVolume()" aria-label="Volume value">
+                </div>
+                <button class="swap-btn" onclick="swapUnits('volume')" title="Swap units" aria-label="Swap volume units">⇄</button>
+                <div class="input-group">
+                    <select class="unit-select" id="volumeTo" aria-label="Volume unit to convert to">
+                        <option value="ml">Milliliters (mL)</option>
+                        <option value="l">Liters (L)</option>
+                        <option value="gal">Gallons (US)</option>
+                        <option value="qt">Quarts (US)</option>
+                        <option value="pt">Pints (US)</option>
+                        <option value="cup">Cups (US)</option>
+                        <option value="floz">Fluid Ounces (US)</option>
+                        <option value="m3">Cubic Meters (m³)</option>
+                        <option value="cm3">Cubic Centimeters (cm³)</option>
+                    </select>
+                    <input type="number" class="unit-input result-highlight" id="volumeResult" readonly aria-label="Volume conversion result">
+                </div>
+            </div>
+        </section>
+
+        <!-- Area Converter -->
+        <section id="area" class="converter-section" role="tabpanel" aria-labelledby="area-tab">
+            <h2 class="section-title">Area Converter</h2>
+            <div class="converter-grid">
+                <div class="input-group">
+                    <select class="unit-select" id="areaFrom" aria-label="Area unit to convert from">
+                        <option value="m2">Square Meters (m²)</option>
+                        <option value="ft2">Square Feet (ft²)</option>
+                        <option value="cm2">Square Centimeters (cm²)</option>
+                        <option value="in2">Square Inches (in²)</option>
+                        <option value="km2">Square Kilometers (km²)</option>
+                        <option value="miles2">Square Miles</option>
+                        <option value="hectare">Hectares</option>
+                        <option value="acre">Acres</option>
+                    </select>
+                    <input type="number" class="unit-input" id="areaInput" placeholder="Enter value" oninput="convertArea()" aria-label="Area value">
+                </div>
+                <button class="swap-btn" onclick="swapUnits('area')" title="Swap units" aria-label="Swap area units">⇄</button>
+                <div class="input-group">
+                    <select class="unit-select" id="areaTo" aria-label="Area unit to convert to">
+                        <option value="ft2">Square Feet (ft²)</option>
+                        <option value="m2">Square Meters (m²)</option>
+                        <option value="cm2">Square Centimeters (cm²)</option>
+                        <option value="in2">Square Inches (in²)</option>
+                        <option value="km2">Square Kilometers (km²)</option>
+                        <option value="miles2">Square Miles</option>
+                        <option value="hectare">Hectares</option>
+                        <option value="acre">Acres</option>
+                    </select>
+                    <input type="number" class="unit-input result-highlight" id="areaResult" readonly aria-label="Area conversion result">
+                </div>
+            </div>
+        </section>
+
+        <!-- Speed Converter -->
+        <section id="speed" class="converter-section" role="tabpanel" aria-labelledby="speed-tab">
+            <h2 class="section-title">Speed Converter</h2>
+            <div class="converter-grid">
+                <div class="input-group">
+                    <select class="unit-select" id="speedFrom" aria-label="Speed unit to convert from">
+                        <option value="kmh">Kilometers/hour (km/h)</option>
+                        <option value="mph">Miles/hour (mph)</option>
+                        <option value="ms">Meters/second (m/s)</option>
+                        <option value="fts">Feet/second (ft/s)</option>
+                        <option value="knots">Knots</option>
+                    </select>
+                    <input type="number" class="unit-input" id="speedInput" placeholder="Enter value" oninput="convertSpeed()" aria-label="Speed value">
+                </div>
+                <button class="swap-btn" onclick="swapUnits('speed')" title="Swap units" aria-label="Swap speed units">⇄</button>
+                <div class="input-group">
+                    <select class="unit-select" id="speedTo" aria-label="Speed unit to convert to">
+                        <option value="mph">Miles/hour (mph)</option>
+                        <option value="kmh">Kilometers/hour (km/h)</option>
+                        <option value="ms">Meters/second (m/s)</option>
+                        <option value="fts">Feet/second (ft/s)</option>
+                        <option value="knots">Knots</option>
+                    </select>
+                    <input type="number" class="unit-input result-highlight" id="speedResult" readonly aria-label="Speed conversion result">
+                </div>
+            </div>
+        </section>
+
+        <!-- Pressure Converter -->
+        <section id="pressure" class="converter-section" role="tabpanel" aria-labelledby="pressure-tab">
+            <h2 class="section-title">Pressure Converter</h2>
+            <div class="converter-grid">
+                <div class="input-group">
+                    <select class="unit-select" id="pressureFrom" aria-label="Pressure unit to convert from">
+                        <option value="pa">Pascal (Pa)</option>
+                        <option value="bar">Bar</option>
+                        <option value="psi">PSI</option>
+                        <option value="atm">Atmosphere (atm)</option>
+                        <option value="mmhg">mmHg</option>
+                        <option value="torr">Torr</option>
+                    </select>
+                    <input type="number" class="unit-input" id="pressureInput" placeholder="Enter value" oninput="convertPressure()" aria-label="Pressure value">
+                </div>
+                <button class="swap-btn" onclick="swapUnits('pressure')" title="Swap units" aria-label="Swap pressure units">⇄</button>
+                <div class="input-group">
+                    <select class="unit-select" id="pressureTo" aria-label="Pressure unit to convert to">
+                        <option value="psi">PSI</option>
+                        <option value="pa">Pascal (Pa)</option>
+                        <option value="bar">Bar</option>
+                        <option value="atm">Atmosphere (atm)</option>
+                        <option value="mmhg">mmHg</option>
+                        <option value="torr">Torr</option>
+                    </select>
+                    <input type="number" class="unit-input result-highlight" id="pressureResult" readonly aria-label="Pressure conversion result">
+                </div>
+            </div>
+        </section>
+
+        <!-- Energy Converter -->
+        <section id="energy" class="converter-section" role="tabpanel" aria-labelledby="energy-tab">
+            <h2 class="section-title">Energy Converter</h2>
+            <div class="converter-grid">
+                <div class="input-group">
+                    <select class="unit-select" id="energyFrom" aria-label="Energy unit to convert from">
+                        <option value="j">Joules (J)</option>
+                        <option value="cal">Calories (cal)</option>
+                        <option value="kcal">Kilocalories (kcal)</option>
+                        <option value="wh">Watt-hours (Wh)</option>
+                        <option value="kwh">Kilowatt-hours (kWh)</option>
+                        <option value="btu">BTU</option>
+                    </select>
+                    <input type="number" class="unit-input" id="energyInput" placeholder="Enter value" oninput="convertEnergy()" aria-label="Energy value">
+                </div>
+                <button class="swap-btn" onclick="swapUnits('energy')" title="Swap units" aria-label="Swap energy units">⇄</button>
+                <div class="input-group">
+                    <select class="unit-select" id="energyTo" aria-label="Energy unit to convert to">
+                        <option value="cal">Calories (cal)</option>
+                        <option value="j">Joules (J)</option>
+                        <option value="kcal">Kilocalories (kcal)</option>
+                        <option value="wh">Watt-hours (Wh)</option>
+                        <option value="kwh">Kilowatt-hours (kWh)</option>
+                        <option value="btu">BTU</option>
+                    </select>
+                    <input type="number" class="unit-input result-highlight" id="energyResult" readonly aria-label="Energy conversion result">
+                </div>
+            </div>
+        </section>
+
+        <!-- Power Converter -->
+        <section id="power" class="converter-section" role="tabpanel" aria-labelledby="power-tab">
+            <h2 class="section-title">Power Converter</h2>
+            <div class="converter-grid">
+                <div class="input-group">
+                    <select class="unit-select" id="powerFrom" aria-label="Power unit to convert from">
+                        <option value="w">Watts (W)</option>
+                        <option value="kw">Kilowatts (kW)</option>
+                        <option value="hp">Horsepower (hp)</option>
+                        <option value="ps">Metric Horsepower (PS)</option>
+                        <option value="btuh">BTU/hour</option>
+                    </select>
+                    <input type="number" class="unit-input" id="powerInput" placeholder="Enter value" oninput="convertPower()" aria-label="Power value">
+                </div>
+                <button class="swap-btn" onclick="swapUnits('power')" title="Swap units" aria-label="Swap power units">⇄</button>
+                <div class="input-group">
+                    <select class="unit-select" id="powerTo" aria-label="Power unit to convert to">
+                        <option value="kw">Kilowatts (kW)</option>
+                        <option value="w">Watts (W)</option>
+                        <option value="hp">Horsepower (hp)</option>
+                        <option value="ps">Metric Horsepower (PS)</option>
+                        <option value="btuh">BTU/hour</option>
+                    </select>
+                    <input type="number" class="unit-input result-highlight" id="powerResult" readonly aria-label="Power conversion result">
+                </div>
+            </div>
+        </section>
+
+        <!-- Electrical Converter -->
+        <section id="electrical" class="converter-section" role="tabpanel" aria-labelledby="electrical-tab">
+            <h2 class="section-title">Electrical Units</h2>
+            <div class="electrical-grid">
+                <div class="calc-card">
+                    <h3 class="calc-title">Ohm's Law Calculator</h3>
+                    <input type="number" class="calc-input" id="voltage" placeholder="Voltage (V)" aria-label="Voltage in volts">
+                    <input type="number" class="calc-input" id="current" placeholder="Current (A)" aria-label="Current in amperes">
+                    <input type="number" class="calc-input" id="resistance" placeholder="Resistance (Ω)" aria-label="Resistance in ohms">
+                    <button class="calc-btn" onclick="calculateOhmsLaw()" aria-label="Calculate using Ohm's law">Calculate</button>
+                    <div class="calc-result" id="ohmsResult" role="region" aria-live="polite">V = I × R</div>
+                    <div class="formula">P = V × I = I² × R = V²/R</div>
+                </div>
+                
+                <div class="calc-card">
+                    <h3 class="calc-title">Power Calculator</h3>
+                    <input type="number" class="calc-input" id="powerVoltage" placeholder="Voltage (V)" aria-label="Voltage in volts">
+                    <input type="number" class="calc-input" id="powerCurrent" placeholder="Current (A)" aria-label="Current in amperes">
+                    <button class="calc-btn" onclick="calculatePower()" aria-label="Calculate electrical power">Calculate Power</button>
+                    <div class="calc-result" id="powerCalcResult" role="region" aria-live="polite">P = V × I</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Percentage Calculator -->
+        <section id="percentage" class="converter-section" role="tabpanel" aria-labelledby="percentage-tab">
+            <h2 class="section-title">Percentage Calculator</h2>
+            <div class="percentage-calc">
+                <div class="calc-card">
+                    <h3 class="calc-title">What % of X is Y?</h3>
+                    <input type="number" class="calc-input" id="percentOf1" placeholder="Total value (X)" aria-label="Total value">
+                    <input type="number" class="calc-input" id="percentOf2" placeholder="Part value (Y)" aria-label="Part value">
+                    <div class="calc-result" id="percentOfResult" role="region" aria-live="polite">0%</div>
+                    <div class="formula">Percentage = (Y / X) × 100</div>
+                </div>
+
+                <div class="calc-card">
+                    <h3 class="calc-title">X% of Y is?</h3>
+                    <input type="number" class="calc-input" id="percentIs1" placeholder="Percentage (X%)" aria-label="Percentage value">
+                    <input type="number" class="calc-input" id="percentIs2" placeholder="Total value (Y)" aria-label="Total value">
+                    <div class="calc-result" id="percentIsResult" role="region" aria-live="polite">0</div>
+                    <div class="formula">Result = (X / 100) × Y</div>
+                </div>
+
+                <div class="calc-card">
+                    <h3 class="calc-title">% Increase/Decrease</h3>
+                    <input type="number" class="calc-input" id="oldValue" placeholder="Original value" aria-label="Original value">
+                    <input type="number" class="calc-input" id="newValue" placeholder="New value" aria-label="New value">
+                    <div class="calc-result" id="changeResult" role="region" aria-live="polite">0%</div>
+                    <div class="formula">Change = ((New - Old) / Old) × 100</div>
+                </div>
+
+                <div class="calc-card">
+                    <h3 class="calc-title">Add/Subtract %</h3>
+                    <input type="number" class="calc-input" id="baseValue" placeholder="Base value" aria-label="Base value">
+                    <input type="number" class="calc-input" id="percentChange" placeholder="Percentage change" aria-label="Percentage change">
+                    <div style="margin-bottom: 15px; display: flex; gap: 20px; justify-content: center;">
+                        <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                            <input type="radio" name="operation" value="add" checked aria-label="Add percentage">
+                            <span>Add %</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                            <input type="radio" name="operation" value="subtract" aria-label="Subtract percentage">
+                            <span>Subtract %</span>
+                        </label>
+                    </div>
+                    <div class="calc-result" id="addSubResult" role="region" aria-live="polite">0</div>
+                    <div class="formula">Result = Base ± (Base × % / 100)</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Enhanced responsive behavior and accessibility
+        let currentCategory = 'temperature';
+        
+        // Show category function with enhanced accessibility
+        function showCategory(category) {
+            // Hide all sections and update ARIA attributes
+            document.querySelectorAll('.converter-section').forEach(section => {
+                section.classList.remove('active');
+                section.setAttribute('aria-hidden', 'true');
+            });
+            
+            // Remove active class from all tabs and update ARIA attributes
+            document.querySelectorAll('.tab-btn').forEach(tab => {
+                tab.classList.remove('active');
+                tab.setAttribute('aria-selected', 'false');
+            });
+            
+            // Show selected section and activate tab
+            const activeSection = document.getElementById(category);
+            const activeTab = event?.target || document.querySelector(`[onclick="showCategory('${category}')"]`);
+            
+            if (activeSection && activeTab) {
+                activeSection.classList.add('active');
+                activeSection.setAttribute('aria-hidden', 'false');
+                activeTab.classList.add('active');
+                activeTab.setAttribute('aria-selected', 'true');
+                currentCategory = category;
+                
+                // Announce change to screen readers
+                const announcement = document.createElement('div');
+                announcement.setAttribute('aria-live', 'polite');
+                announcement.setAttribute('aria-atomic', 'true');
+                announcement.className = 'sr-only';
+                announcement.textContent = `${category} converter selected`;
+                document.body.appendChild(announcement);
+                setTimeout(() => document.body.removeChild(announcement), 1000);
+            }
+        }
+
+        // Enhanced swap units function with loading state
+        function swapUnits(type) {
+            const fromSelect = document.getElementById(type + 'From');
+            const toSelect = document.getElementById(type + 'To');
+            const input = document.getElementById(type + 'Input');
+            const result = document.getElementById(type + 'Result');
+            const container = document.querySelector(`#${currentCategory}`);
+            
+            // Add loading state
+            container.classList.add('loading');
+            
+            setTimeout(() => {
+                // Swap the select values
+                const tempValue = fromSelect.value;
+                fromSelect.value = toSelect.value;
+                toSelect.value = tempValue;
+                
+                // Swap the input values if both have values
+                if (input.value && result.value) {
+                    const tempInputValue = input.value;
+                    input.value = result.value;
+                    result.value = tempInputValue;
+                }
+                
+                // Re-run the conversion
+                const converters = {
+                    'temp': convertTemperature,
+                    'weight': convertWeight,
+                    'length': convertLength,
+                    'volume': convertVolume,
+                    'area': convertArea,
+                    'speed': convertSpeed,
+                    'pressure': convertPressure,
+                    'energy': convertEnergy,
+                    'power': convertPower
+                };
+                
+                if (converters[type]) {
+                    converters[type]();
+                }
+                
+                // Remove loading state
+                container.classList.remove('loading');
+                
+                // Focus back on input for better UX
+                input.focus();
+            }, 200);
+        }
+
+        // Enhanced temperature conversion with better error handling
+        function convertTemperature() {
+            const input = parseFloat(document.getElementById('tempInput').value);
+            const fromUnit = document.getElementById('tempFrom').value;
+            const toUnit = document.getElementById('tempTo').value;
+            const resultField = document.getElementById('tempResult');
+            const formulaDiv = document.getElementById('tempFormula');
+            
+            if (isNaN(input) || input === '') {
+                resultField.value = '';
+                return;
+            }
+            
+            try {
+                let celsius;
+                
+                // Convert to Celsius first with validation
+                switch(fromUnit) {
+                    case 'celsius':
+                        celsius = input;
+                        if (input < -273.15) throw new Error('Temperature below absolute zero');
+                        break;
+                    case 'fahrenheit':
+                        celsius = (input - 32) * 5/9;
+                        if (celsius < -273.15) throw new Error('Temperature below absolute zero');
+                        break;
+                    case 'kelvin':
+                        if (input < 0) throw new Error('Kelvin cannot be negative');
+                        celsius = input - 273.15;
+                        break;
+                    case 'rankine':
+                        if (input < 0) throw new Error('Rankine cannot be negative');
+                        celsius = (input - 491.67) * 5/9;
+                        break;
+                }
+                
+                let result;
+                // Convert from Celsius to target unit
+                switch(toUnit) {
+                    case 'celsius':
+                        result = celsius;
+                        break;
+                    case 'fahrenheit':
+                        result = celsius * 9/5 + 32;
+                        break;
+                    case 'kelvin':
+                        result = celsius + 273.15;
+                        break;
+                    case 'rankine':
+                        result = celsius * 9/5 + 491.67;
+                        break;
+                }
+                
+                resultField.value = formatNumber(result);
+                
+                // Update formula display
+                const formulas = {
+                    'celsius-fahrenheit': 'F = C × 9/5 + 32',
+                    'fahrenheit-celsius': 'C = (F - 32) × 5/9',
+                    'celsius-kelvin': 'K = C + 273.15',
+                    'kelvin-celsius': 'C = K - 273.15',
+                    'fahrenheit-kelvin': 'K = (F - 32) × 5/9 + 273.15',
+                    'kelvin-fahrenheit': 'F = (K - 273.15) × 9/5 + 32',
+                    'celsius-rankine': 'R = C × 9/5 + 491.67',
+                    'rankine-celsius': 'C = (R - 491.67) × 5/9',
+                    'fahrenheit-rankine': 'R = F + 459.67',
+                    'rankine-fahrenheit': 'F = R - 459.67',
+                    'kelvin-rankine': 'R = K × 9/5',
+                    'rankine-kelvin': 'K = R × 5/9'
+                };
+                
+                formulaDiv.textContent = formulas[fromUnit + '-' + toUnit] || 'Temperature conversion';
+                
+            } catch (error) {
+                resultField.value = 'Error';
+                console.warn('Temperature conversion error:', error.message);
+            }
+        }
+
+        // Enhanced number formatting
+        function formatNumber(num) {
+            if (Math.abs(num) < 0.001 && num !== 0) {
+                return num.toExponential(3);
+            }
+            return parseFloat(num.toFixed(8)).toString();
+        }
+
+        // Weight conversion with enhanced precision
+        function convertWeight() {
+            const input = parseFloat(document.getElementById('weightInput').value);
+            const fromUnit = document.getElementById('weightFrom').value;
+            const toUnit = document.getElementById('weightTo').value;
+            const resultField = document.getElementById('weightResult');
+            
+            if (isNaN(input) || input === '' || input < 0) {
+                resultField.value = '';
+                return;
+            }
+            
+            try {
+                // Convert to grams first (more precise base unit)
+                const toGrams = {
+                    'g': 1,
+                    'kg': 1000,
+                    'lbs': 453.59237,
+                    'oz': 28.349523125,
+                    'tons': 1000000,
+                    'stone': 6350.29318
+                };
+                
+                const grams = input * toGrams[fromUnit];
+                const result = grams / toGrams[toUnit];
+                
+                resultField.value = formatNumber(result);
+            } catch (error) {
+                resultField.value = 'Error';
+                console.warn('Weight conversion error:', error.message);
+            }
+        }
+
+        // Length conversion
+        function convertLength() {
+            const input = parseFloat(document.getElementById('lengthInput').value);
+            const fromUnit = document.getElementById('lengthFrom').value;
+            const toUnit = document.getElementById('lengthTo').value;
+            const resultField = document.getElementById('lengthResult');
+            
+            if (isNaN(input) || input === '' || input < 0) {
+                resultField.value = '';
+                return;
+            }
+            
+            try {
+                // Convert to meters first
+                const toMeters = {
+                    'm': 1,
+                    'cm': 0.01,
+                    'mm': 0.001,
+                    'km': 1000,
+                    'in': 0.0254,
+                    'ft': 0.3048,
+                    'yards': 0.9144,
+                    'miles': 1609.344
+                };
+                
+                const meters = input * toMeters[fromUnit];
+                const result = meters / toMeters[toUnit];
+                
+                resultField.value = formatNumber(result);
+            } catch (error) {
+                resultField.value = 'Error';
+                console.warn('Length conversion error:', error.message);
+            }
+        }
+
+        // Volume conversion
+        function convertVolume() {
+            const input = parseFloat(document.getElementById('volumeInput').value);
+            const fromUnit = document.getElementById('volumeFrom').value;
+            const toUnit = document.getElementById('volumeTo').value;
+            const resultField = document.getElementById('volumeResult');
+            
+            if (isNaN(input) || input === '' || input < 0) {
+                resultField.value = '';
+                return;
+            }
+            
+            try {
+                // Convert to liters first
+                const toLiters = {
+                    'l': 1,
+                    'ml': 0.001,
+                    'gal': 3.785411784,
+                    'qt': 0.946352946,
+                    'pt': 0.473176473,
+                    'cup': 0.2365882365,
+                    'floz': 0.0295735296875,
+                    'm3': 1000,
+                    'cm3': 0.001
+                };
+                
+                const liters = input * toLiters[fromUnit];
+                const result = liters / toLiters[toUnit];
+                
+                resultField.value = formatNumber(result);
+            } catch (error) {
+                resultField.value = 'Error';
+                console.warn('Volume conversion error:', error.message);
+            }
+        }
+
+        // Area conversion
+        function convertArea() {
+            const input = parseFloat(document.getElementById('areaInput').value);
+            const fromUnit = document.getElementById('areaFrom').value;
+            const toUnit = document.getElementById('areaTo').value;
+            const resultField = document.getElementById('areaResult');
+            
+            if (isNaN(input) || input === '' || input < 0) {
+                resultField.value = '';
+                return;
+            }
+            
+            try {
+                // Convert to square meters first
+                const toSquareMeters = {
+                    'm2': 1,
+                    'cm2': 0.0001,
+                    'km2': 1000000,
+                    'in2': 0.00064516,
+                    'ft2': 0.09290304,
+                    'miles2': 2589988.110336,
+                    'hectare': 10000,
+                    'acre': 4046.8564224
+                };
+                
+                const squareMeters = input * toSquareMeters[fromUnit];
+                const result = squareMeters / toSquareMeters[toUnit];
+                
+                resultField.value = formatNumber(result);
+            } catch (error) {
+                resultField.value = 'Error';
+                console.warn('Area conversion error:', error.message);
+            }
+        }
+
+        // Speed conversion
+        function convertSpeed() {
+            const input = parseFloat(document.getElementById('speedInput').value);
+            const fromUnit = document.getElementById('speedFrom').value;
+            const toUnit = document.getElementById('speedTo').value;
+            const resultField = document.getElementById('speedResult');
+            
+            if (isNaN(input) || input === '' || input < 0) {
+                resultField.value = '';
+                return;
+            }
+            
+            try {
+                // Convert to m/s first
+                const toMeterPerSecond = {
+                    'ms': 1,
+                    'kmh': 1/3.6,
+                    'mph': 0.44704,
+                    'fts': 0.3048,
+                    'knots': 0.514444
+                };
+                
+                const mps = input * toMeterPerSecond[fromUnit];
+                const result = mps / toMeterPerSecond[toUnit];
+                
+                resultField.value = formatNumber(result);
+            } catch (error) {
+                resultField.value = 'Error';
+                console.warn('Speed conversion error:', error.message);
+            }
+        }
+
+        // Pressure conversion
+        function convertPressure() {
+            const input = parseFloat(document.getElementById('pressureInput').value);
+            const fromUnit = document.getElementById('pressureFrom').value;
+            const toUnit = document.getElementById('pressureTo').value;
+            const resultField = document.getElementById('pressureResult');
+            
+            if (isNaN(input) || input === '' || input < 0) {
+                resultField.value = '';
+                return;
+            }
+            
+            try {
+                // Convert to Pascal first
+                const toPascal = {
+                    'pa': 1,
+                    'bar': 100000,
+                    'psi': 6894.757293168,
+                    'atm': 101325,
+                    'mmhg': 133.322387415,
+                    'torr': 133.322387415
+                };
+                
+                const pascal = input * toPascal[fromUnit];
+                const result = pascal / toPascal[toUnit];
+                
+                resultField.value = formatNumber(result);
+            } catch (error) {
+                resultField.value = 'Error';
+                console.warn('Pressure conversion error:', error.message);
+            }
+        }
+
+        // Energy conversion
+        function convertEnergy() {
+            const input = parseFloat(document.getElementById('energyInput').value);
+            const fromUnit = document.getElementById('energyFrom').value;
+            const toUnit = document.getElementById('energyTo').value;
+            const resultField = document.getElementById('energyResult');
+            
+            if (isNaN(input) || input === '' || input < 0) {
+                resultField.value = '';
+                return;
+            }
+            
+            try {
+                // Convert to Joules first
+                const toJoules = {
+                    'j': 1,
+                    'cal': 4.184,
+                    'kcal': 4184,
+                    'wh': 3600,
+                    'kwh': 3600000,
+                    'btu': 1055.05585262
+                };
+                
+                const joules = input * toJoules[fromUnit];
+                const result = joules / toJoules[toUnit];
+                
+                resultField.value = formatNumber(result);
+            } catch (error) {
+                resultField.value = 'Error';
+                console.warn('Energy conversion error:', error.message);
+            }
+        }
+
+        // Power conversion
+        function convertPower() {
+            const input = parseFloat(document.getElementById('powerInput').value);
+            const fromUnit = document.getElementById('powerFrom').value;
+            const toUnit = document.getElementById('powerTo').value;
+            const resultField = document.getElementById('powerResult');
+            
+            if (isNaN(input) || input === '' || input < 0) {
+                resultField.value = '';
+                return;
+            }
+            
+            try {
+                // Convert to Watts first
+                const toWatts = {
+                    'w': 1,
+                    'kw': 1000,
+                    'hp': 745.699872,
+                    'ps': 735.49875,
+                    'btuh': 0.29307107017
+                };
+                
+                const watts = input * toWatts[fromUnit];
+                const result = watts / toWatts[toUnit];
+                
+                resultField.value = formatNumber(result);
+            } catch (error) {
+                resultField.value = 'Error';
+                console.warn('Power conversion error:', error.message);
+            }
+        }
+
+        // Enhanced Ohm's Law Calculator with validation
+        function calculateOhmsLaw() {
+            const voltage = parseFloat(document.getElementById('voltage').value);
+            const current = parseFloat(document.getElementById('current').value);
+            const resistance = parseFloat(document.getElementById('resistance').value);
+            const resultDiv = document.getElementById('ohmsResult');
+            
+            try {
+                let result = '';
+                let calculatedValue = 0;
+                
+                const validVoltage = !isNaN(voltage) && voltage >= 0;
+                const validCurrent = !isNaN(current) && current >= 0;
+                const validResistance = !isNaN(resistance) && resistance >= 0;
+                
+                const filledFields = [validVoltage, validCurrent, validResistance].filter(Boolean).length;
+                
+                if (filledFields < 2) {
+                    result = 'Please enter at least two values';
+                } else if (validVoltage && validCurrent && !validResistance) {
+                    // Calculate resistance: R = V / I
+                    if (current === 0) throw new Error('Current cannot be zero');
+                    calculatedValue = voltage / current;
+                    result = `Resistance: ${formatNumber(calculatedValue)} Ω | Power: ${formatNumber(voltage * current)} W`;
+                    document.getElementById('resistance').value = formatNumber(calculatedValue);
+                } else if (validVoltage && !validCurrent && validResistance) {
+                    // Calculate current: I = V / R
+                    if (resistance === 0) throw new Error('Resistance cannot be zero');
+                    calculatedValue = voltage / resistance;
+                    result = `Current: ${formatNumber(calculatedValue)} A | Power: ${formatNumber(voltage * calculatedValue)} W`;
+                    document.getElementById('current').value = formatNumber(calculatedValue);
+                } else if (!validVoltage && validCurrent && validResistance) {
+                    // Calculate voltage: V = I * R
+                    calculatedValue = current * resistance;
+                    result = `Voltage: ${formatNumber(calculatedValue)} V | Power: ${formatNumber(calculatedValue * current)} W`;
+                    document.getElementById('voltage').value = formatNumber(calculatedValue);
+                } else if (validVoltage && validCurrent && validResistance) {
+                    // All values provided - verify and show power
+                    const calculatedR = voltage / current;
+                    const calculatedV = current * resistance;
+                    const calculatedI = voltage / resistance;
+                    
+                    const power = voltage * current;
+                    result = `Power: ${formatNumber(power)} W`;
+                    
+                    // Check for consistency
+                    if (Math.abs(calculatedR - resistance) > 0.01 || 
+                        Math.abs(calculatedV - voltage) > 0.01 || 
+                        Math.abs(calculatedI - current) > 0.01) {
+                        result += ' ⚠️ Values may be inconsistent';
+                    }
+                } else {
+                    result = 'Please enter valid positive values';
+                }
+                
+                resultDiv.textContent = result;
+                resultDiv.style.background = result.includes('Error') || result.includes('⚠️') ? 
+                    'var(--error-gradient)' : 'var(--success-gradient)';
+                
+            } catch (error) {
+                resultDiv.textContent = `Error: ${error.message}`;
+                resultDiv.style.background = 'var(--error-gradient)';
+            }
+        }
+
+        // Enhanced Power Calculator
+        function calculatePower() {
+            const voltage = parseFloat(document.getElementById('powerVoltage').value);
+            const current = parseFloat(document.getElementById('powerCurrent').value);
+            const resultDiv = document.getElementById('powerCalcResult');
+            
+            try {
+                if (!isNaN(voltage) && !isNaN(current) && voltage >= 0 && current >= 0) {
+                    const power = voltage * current;
+                    resultDiv.textContent = `Power: ${formatNumber(power)} W`;
+                    resultDiv.style.background = 'var(--success-gradient)';
+                } else {
+                    resultDiv.textContent = 'Please enter valid positive values';
+                    resultDiv.style.background = 'var(--warning-gradient)';
+                }
+            } catch (error) {
+                resultDiv.textContent = 'Calculation error';
+                resultDiv.style.background = 'var(--error-gradient)';
+            }
+        }
+
+        // Enhanced percentage calculations with better formatting
+        function updatePercentages() {
+            try {
+                // What % of X is Y?
+                const total1 = parseFloat(document.getElementById('percentOf1').value);
+                const part1 = parseFloat(document.getElementById('percentOf2').value);
+                const result1 = document.getElementById('percentOfResult');
+                
+                if (!isNaN(total1) && !isNaN(part1) && total1 !== 0) {
+                    const percent = (part1 / total1) * 100;
+                    result1.textContent = `${formatNumber(percent)}%`;
+                    result1.style.background = 'var(--success-gradient)';
+                } else {
+                    result1.textContent = '0%';
+                    result1.style.background = 'var(--warning-gradient)';
+                }
+                
+                // X% of Y is?
+                const percent2 = parseFloat(document.getElementById('percentIs1').value);
+                const total2 = parseFloat(document.getElementById('percentIs2').value);
+                const result2 = document.getElementById('percentIsResult');
+                
+                if (!isNaN(percent2) && !isNaN(total2)) {
+                    const result = (percent2 / 100) * total2;
+                    result2.textContent = formatNumber(result);
+                    result2.style.background = 'var(--success-gradient)';
+                } else {
+                    result2.textContent = '0';
+                    result2.style.background = 'var(--warning-gradient)';
+                }
+                
+                // % Increase/Decrease
+                const oldVal = parseFloat(document.getElementById('oldValue').value);
+                const newVal = parseFloat(document.getElementById('newValue').value);
+                const result3 = document.getElementById('changeResult');
+                
+                if (!isNaN(oldVal) && !isNaN(newVal) && oldVal !== 0) {
+                    const change = ((newVal - oldVal) / oldVal) * 100;
+                    const changeText = change >= 0 ? `+${formatNumber(change)}%` : `${formatNumber(change)}%`;
+                    result3.textContent = changeText;
+                    result3.style.background = change >= 0 ? 
+                        'var(--success-gradient)' : 
+                        'var(--error-gradient)';
+                } else {
+                    result3.textContent = '0%';
+                    result3.style.background = 'var(--warning-gradient)';
+                }
+                
+                // Add/Subtract %
+                const base = parseFloat(document.getElementById('baseValue').value);
+                const percentChange = parseFloat(document.getElementById('percentChange').value);
+                const operation = document.querySelector('input[name="operation"]:checked')?.value;
+                const result4 = document.getElementById('addSubResult');
+                
+                if (!isNaN(base) && !isNaN(percentChange) && operation) {
+                    const change = base * (percentChange / 100);
+                    const result = operation === 'add' ? base + change : base - change;
+                    result4.textContent = formatNumber(result);
+                    result4.style.background = 'var(--success-gradient)';
+                } else {
+                    result4.textContent = '0';
+                    result4.style.background = 'var(--warning-gradient)';
+                }
+                
+            } catch (error) {
+                console.warn('Percentage calculation error:', error.message);
+            }
+        }
+
+        // Keyboard navigation enhancement
+        function handleKeyNavigation(event) {
+            const focusableElements = document.querySelectorAll(
+                'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            );
+            const currentIndex = Array.from(focusableElements).indexOf(document.activeElement);
+            
+            if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+                event.preventDefault();
+                const nextIndex = (currentIndex + 1) % focusableElements.length;
+                focusableElements[nextIndex].focus();
+            } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                const prevIndex = (currentIndex - 1 + focusableElements.length) % focusableElements.length;
+                focusableElements[prevIndex].focus();
+            }
+        }
+
+        // Enhanced initialization with better event handling
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add percentage calculation listeners
+            const percentInputs = [
+                'percentOf1', 'percentOf2', 'percentIs1', 'percentIs2',
+                'oldValue', 'newValue', 'baseValue', 'percentChange'
+            ];
+            
+            percentInputs.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('input', updatePercentages);
+                    element.addEventListener('blur', updatePercentages);
+                }
+            });
+            
+            // Operation radio buttons
+            document.querySelectorAll('input[name="operation"]').forEach(radio => {
+                radio.addEventListener('change', updatePercentages);
+            });
+            
+            // Add conversion listeners with debouncing for better performance
+            const converters = ['temp', 'weight', 'length', 'volume', 'area', 'speed', 'pressure', 'energy', 'power'];
+            const converterFunctions = {
+                'temp': convertTemperature,
+                'weight': convertWeight,
+                'length': convertLength,
+                'volume': convertVolume,
+                'area': convertArea,
+                'speed': convertSpeed,
+                'pressure': convertPressure,
+                'energy': convertEnergy,
+                'power': convertPower
+            };
+            
+            converters.forEach(type => {
+                const fromSelect = document.getElementById(type + 'From');
+                const toSelect = document.getElementById(type + 'To');
+                const inputField = document.getElementById(type + 'Input');
+                
+                if (fromSelect && toSelect && inputField) {
+                    const converterFn = converterFunctions[type];
+                    
+                    fromSelect.addEventListener('change', converterFn);
+                    toSelect.addEventListener('change', converterFn);
+                    
+                    // Debounced input for better performance
+                    let debounceTimer;
+                    inputField.addEventListener('input', () => {
+                        clearTimeout(debounceTimer);
+                        debounceTimer = setTimeout(converterFn, 150);
+                    });
+                }
+            });
+            
+            // Electrical calculator listeners
+            const electricalInputs = ['voltage', 'current', 'resistance'];
+            electricalInputs.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('input', calculateOhmsLaw);
+                    element.addEventListener('blur', calculateOhmsLaw);
+                }
+            });
+            
+            const powerInputs = ['powerVoltage', 'powerCurrent'];
+            powerInputs.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('input', calculatePower);
+                    element.addEventListener('blur', calculatePower);
+                }
+            });
+            
+            // Enhanced keyboard navigation
+            document.addEventListener('keydown', function(event) {
+                // Tab navigation enhancement
+                if (event.key === 'Tab') {
+                    const focusedElement = document.activeElement;
+                    if (focusedElement.classList.contains('tab-btn')) {
+                        // Handle tab switching with arrow keys when focused on tabs
+                        setTimeout(() => {
+                            focusedElement.addEventListener('keydown', function(e) {
+                                if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                                    e.preventDefault();
+                                    const tabs = Array.from(document.querySelectorAll('.tab-btn'));
+                                    const currentIndex = tabs.indexOf(e.target);
+                                    const nextIndex = e.key === 'ArrowRight' ? 
+                                        (currentIndex + 1) % tabs.length : 
+                                        (currentIndex - 1 + tabs.length) % tabs.length;
+                                    tabs[nextIndex].click();
+                                    tabs[nextIndex].focus();
+                                }
+                            }, { once: true });
+                        }, 0);
+                    }
+                }
+                
+                // Escape key to clear current input
+                if (event.key === 'Escape' && document.activeElement.type === 'number') {
+                    document.activeElement.value = '';
+                    const inputId = document.activeElement.id;
+                    
+                    // Trigger appropriate conversion
+                    if (inputId.includes('temp')) convertTemperature();
+                    else if (inputId.includes('weight')) convertWeight();
+                    else if (inputId.includes('length')) convertLength();
+                    else if (inputId.includes('volume')) convertVolume();
+                    else if (inputId.includes('area')) convertArea();
+                    else if (inputId.includes('speed')) convertSpeed();
+                    else if (inputId.includes('pressure')) convertPressure();
+                    else if (inputId.includes('energy')) convertEnergy();
+                    else if (inputId.includes('power')) convertPower();
+                    else if (inputId.includes('percent')) updatePercentages();
+                }
+            });
+            
+            // Touch device optimizations
+            if ('ontouchstart' in window) {
+                document.body.classList.add('touch-device');
+                
+                // Add touch feedback to buttons
+                document.querySelectorAll('.tab-btn, .swap-btn, .calc-btn').forEach(btn => {
+                    btn.addEventListener('touchstart', function() {
+                        this.style.transform = 'scale(0.95)';
+                    }, { passive: true });
+                    
+                    btn.addEventListener('touchend', function() {
+                        setTimeout(() => {
+                            this.style.transform = '';
+                        }, 100);
+                    }, { passive: true });
+                });
+            }
+            
+            // Service Worker for PWA capabilities (if needed)
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    // Can add service worker registration here for offline functionality
+                });
+            }
+            
+            // Initialize with first calculation to show example
+            setTimeout(() => {
+                document.getElementById('tempInput').value = '0';
+                convertTemperature();
+            }, 500);
+            
+            // Announce app ready to screen readers
+            const announcement = document.createElement('div');
+            announcement.setAttribute('aria-live', 'polite');
+            announcement.className = 'sr-only';
+            announcement.textContent = 'Universal Unit Converter loaded and ready to use';
+            document.body.appendChild(announcement);
+            setTimeout(() => document.body.removeChild(announcement), 2000);
+        });
+
+        // Window resize handler for responsive adjustments
+        let resizeTimeout;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                // Re-adjust layouts if needed
+                const container = document.querySelector('.container');
+                if (container) {
+                    container.style.opacity = '0.8';
+                    setTimeout(() => {
+                        container.style.opacity = '1';
+                    }, 100);
+                }
+            }, 250);
+        });
+
+        // Print optimization
+        window.addEventListener('beforeprint', function() {
+            document.body.classList.add('printing');
+        });
+
+        window.addEventListener('afterprint', function() {
+            document.body.classList.remove('printing');
+        });
+
+        // Error boundary for graceful error handling
+        window.addEventListener('error', function(event) {
+            console.error('Application error:', event.error);
+            
+            // Show user-friendly error message
+            const errorDiv = document.createElement('div');
+            errorDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--error-gradient);
+                color: white;
+                padding: 15px;
+                border-radius: 8px;
+                box-shadow: var(--shadow-heavy);
+                z-index: 10000;
+                max-width: 300px;
+            `;
+            errorDiv.textContent = 'An error occurred. Please refresh the page if problems persist.';
+            
+            document.body.appendChild(errorDiv);
+            setTimeout(() => {
+                if (document.body.contains(errorDiv)) {
+                    document.body.removeChild(errorDiv);
+                }
+            }, 5000);
+        });
+    </script>
+</body>
+</html>
